@@ -12,6 +12,10 @@
     {
       "src": "script.js",
       "use": "@vercel/static"
+    },
+    {
+      "src": "icons.png",
+      "use": "@vercel/static"
     }
   ],
   "routes": [{ "src": "/(.*)", "dest": "/$1" }]
