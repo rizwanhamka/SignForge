@@ -968,7 +968,8 @@ function downloadSingle(i) {
   if (!r || !r.blob) return;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(r.blob);
-  a.download = "signed_" + r.name;
+  //   a.download = "signed_" + r.name;
+  a.download = r.name;
   a.click();
 }
 
@@ -984,7 +985,8 @@ async function downloadAll() {
   btn.textContent = "Mengemas ZIP...";
 
   const zip = new JSZip();
-  successful.forEach((r) => zip.file("signed_" + r.name, r.blob));
+  successful.forEach((r) => zip.file(r.name, r.blob));
+  // successful.forEach((r) => zip.file("signed_" + r.name, r.blob));
 
   const zipBlob = await zip.generateAsync({ type: "blob" });
   saveAs(zipBlob, "SignForge_hasil.zip");
