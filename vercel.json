@@ -16,6 +16,10 @@
     {
       "src": "icons.png",
       "use": "@vercel/static"
+    },
+    {
+      "src": "styleMobile.css",
+      "use": "@vercel/static"
     }
   ],
   "routes": [{ "src": "/(.*)", "dest": "/$1" }]
