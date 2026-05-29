@@ -73,7 +73,8 @@
 
   #sig-canvas-wrap {
     width: 100%;
-    overflow-x: auto;
+    /* No overflow-x: auto — canvas is now fitted to container width,
+       scrolling would desync getBoundingClientRect from canvas intrinsic size */
   }
 
   #sig-canvas-wrap canvas {

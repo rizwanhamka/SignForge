@@ -464,6 +464,10 @@ main {
   grid-template-columns: 1fr 1fr;
   gap: 24px;
 }
+/* Panel-3 canvas layout: canvas gets remaining space, controls sidebar is fixed */
+.two-col-canvas {
+  grid-template-columns: 1fr 340px;
+}
 .three-col {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -473,6 +477,9 @@ main {
 @media (max-width: 900px) {
   .two-col {
     grid-template-columns: 1fr;
+  }
+  .two-col-canvas {
+    grid-template-columns: 1fr; /* collapse sidebar below canvas on tablet */
   }
   .three-col {
     grid-template-columns: 1fr 1fr;
@@ -493,7 +500,8 @@ main {
 /* ─── SIGNATURE CANVAS AREA ─── */
 #sig-canvas-wrap {
   position: relative;
-  display: inline-block;
+  display: block;        /* was inline-block — caused width mismatch on tablet */
+  width: 100%;
   cursor: crosshair;
   user-select: none;
   border-radius: var(--radius);
@@ -508,10 +516,16 @@ main {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Must visually match preview-canvas at all times — CSS scales it to fit */
+  width: 100% !important;
+  height: 100% !important;
 }
 #drag-canvas {
   position: absolute;
   inset: 0;
+  /* Must visually match preview-canvas at all times */
+  width: 100% !important;
+  height: 100% !important;
 }
 
 /* ─── SIGNATURE DROPZONE (small) ─── */

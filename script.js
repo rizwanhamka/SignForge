@@ -315,11 +315,17 @@ async function renderPDFPage(file, pageNum) {
   state.pdfGuide = pdf;
   const page = await pdf.getPage(pageNum);
 
-  // Fit preview to max 900px wide, track exact render scale
+  // Use the actual CSS pixel width of the canvas container so the canvas
+  // never overflows on narrow screens (iPad, tablet, mobile).
+  // IMPORTANT: render in CSS-px units (NOT multiplied by devicePixelRatio)
+  // so that state.sigX/Y stay in CSS-pixel space, matching getBoundingClientRect.
   const vpBase = page.getViewport({ scale: 1 });
-  const maxW = 900;
-  const RENDER_SCALE = Math.min(maxW / vpBase.width, 2.0);
-  state.pdfRenderScale = RENDER_SCALE; // SAVE — used by processPDF to match coordinates
+  const container = document.getElementById("sig-canvas-wrap").parentElement;
+  const containerCSSpx = container.clientWidth || 800;
+  const maxCSSpx = Math.min(containerCSSpx - 4, 900); // 4px breathing room
+
+  const RENDER_SCALE = Math.min(maxCSSpx / vpBase.width, 2.0);
+  state.pdfRenderScale = RENDER_SCALE; // saved — used by processPDF to match coordinates
 
   const vp = page.getViewport({ scale: RENDER_SCALE });
   const canvas = document.getElementById("preview-canvas");
@@ -328,12 +334,12 @@ async function renderPDFPage(file, pageNum) {
   canvas.height = vp.height;
   await page.render({ canvasContext: ctx, viewport: vp }).promise;
 
-  state.guideW = vp.width; // canvas pixels = PDF-pt × RENDER_SCALE
+  state.guideW = vp.width; // canvas px = PDF-pt × RENDER_SCALE
   state.guideH = vp.height;
   state.guideCanvas = canvas;
   resizeOverlays();
   document.getElementById("canvas-size-label").textContent =
-    `${Math.round(vpBase.width)}pt × ${Math.round(vpBase.height)}pt (preview ×${RENDER_SCALE.toFixed(2)})`;
+    `${Math.round(vpBase.width)}pt × ${Math.round(vpBase.height)}pt (×${RENDER_SCALE.toFixed(2)})`;
 }
 
 async function renderImageGuide(file) {
@@ -341,17 +347,21 @@ async function renderImageGuide(file) {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      const maxW = Math.min(img.naturalWidth, 900);
-      const scale = maxW / img.naturalWidth;
+      // Clamp to actual container CSS-px width so canvas never overflows on tablet/mobile
+      const container = document.getElementById("sig-canvas-wrap").parentElement;
+      const containerCSSpx = container.clientWidth || 800;
+      const maxCSSpx = Math.min(containerCSSpx - 4, 900);
+      const scale = Math.min(maxCSSpx / img.naturalWidth, 1.0); // never upscale
       const canvas = document.getElementById("preview-canvas");
       const ctx = canvas.getContext("2d");
-      canvas.width = img.naturalWidth * scale;
-      canvas.height = img.naturalHeight * scale;
+      canvas.width  = Math.round(img.naturalWidth  * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
       state.guideW = canvas.width;
       state.guideH = canvas.height;
       state.guideCanvas = canvas;
-      state.scaleX = img.naturalWidth / canvas.width;
+      // scaleX/Y: ratio canvas-px → original image px (used in processImage)
+      state.scaleX = img.naturalWidth  / canvas.width;
       state.scaleY = img.naturalHeight / canvas.height;
       resizeOverlays();
       document.getElementById("canvas-size-label").textContent =
@@ -532,8 +542,8 @@ function initCanvasEvents() {
 function getCanvasPos(e) {
   const dg = document.getElementById("drag-canvas");
   const r = dg.getBoundingClientRect();
-  const scaleX = state.guideW / r.width;
-  const scaleY = state.guideH / r.height;
+  const scaleX = dg.width  / r.width;
+  const scaleY = dg.height / r.height;
   return [(e.clientX - r.left) * scaleX, (e.clientY - r.top) * scaleY];
 }
 
